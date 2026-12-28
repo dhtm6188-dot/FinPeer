@@ -16,3 +16,5 @@ jobs:
       - run: python -m finpeer examples/screen.json | diff -u examples/screen.md -
       - run: python -m finpeer.benchmark examples/benchmark.json --calibrate
       - run: python -m finpeer.replay docs/benchmark.csv
+      - run: python -m finpeer.industry examples/peers.json --metrics --format md | diff -u examples/peers.md -
+      - run: python -m finpeer.peer_replay docs/peer-results.csv

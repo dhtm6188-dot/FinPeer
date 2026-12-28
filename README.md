@@ -2,27 +2,32 @@
 
 English · [简体中文](README.zh-CN.md)
 
-FinPeer checks annual reports for financial inconsistencies. Version 0.3 adds a transparent **nine-point review score** to the original 13 checks. Compare this year with last year, inspect the points behind each alert, and measure false positives on labeled data.
+FinPeer checks annual reports and shows which financial signals deserve a closer look. **v0.4.0 adds optional industry thresholds.** Compare each issuer with other firms in the same industry and fiscal year, see which points changed, and measure false alarms side by side.
 
-[Scoring guide](docs/screen.md) · [Example report](examples/screen.md) · [Historical benchmark](docs/benchmark.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+[Peer comparison](examples/peers.md) · [How the thresholds work](docs/industry.md) · [Paired benchmark](docs/peer-benchmark.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
 
 ## Start here
 
-From the project root, use Python 3.10 or later. These commands run offline with the standard library.
+Run from the project root with Python 3.10 or later. These examples use the standard library and work offline.
+
+```bash
+python3 -m finpeer.industry examples/peers.json --metrics --format md
+python3 -m finpeer.peer_replay docs/peer-results.csv
+```
+
+The first command uses [synthetic data](examples/peers.json). The second reproduces historical results from grouped counts. For unlabeled filings, omit `--metrics`. Add `--lang zh` for a Chinese Markdown report.
+
+### Did peer comparisons help?
+
+In a fresh test of 73 companies, both approaches flagged **one of eight cases and one of 65 controls**. Eight scores changed without changing the alert decisions. The pilot improvement in property did not repeat in a new control group. The fixed score remains the default while we gather more evidence. [See the full comparison and exclusions](docs/peer-benchmark.md).
+
+### Check one report
 
 ```bash
 python3 -m finpeer examples/screen.json
-python3 -m finpeer.replay docs/benchmark.csv
 ```
 
-### What changed on a fresh set of 37 issuers?
-
-| Rule | Cases flagged | False alarms | Accuracy | Balanced accuracy |
-|---|---:|---:|---:|---:|
-| v0.2 joint screen | 0/7 | 0/30 | 81.1% | 50.0% |
-| v0.3 · 5+ points | 4/7 | 3/30 | 83.8% | 73.6% |
-
-The three-point pilot exceeded its false-positive budget. We raised the cutoff to five before evaluating the fresh set. **The observed 10% false-positive rate is uncertain.** See [all stages, exclusions and limitations](docs/benchmark.md). The grouped benchmark reproduces these metrics while keeping control identities private.
+The [fixed scoring guide](docs/screen.md) explains the nine-point scale. The [v0.3 benchmark](docs/benchmark.md) used a different sample. Compare versions within the same panel.
 
 ## Historical case · Kangmei Pharmaceutical
 

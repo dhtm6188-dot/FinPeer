@@ -1,0 +1,15 @@
+panel,outcome,fixed,adaptive,issuers
+pilot,case,0,0,8
+pilot,case,0,1,2
+pilot,control,0,0,115
+pilot,control,1,1,5
+pilot-property,case,1,1,1
+pilot-property,control,0,0,4
+pilot-property,control,1,0,6
+pilot-property,control,1,1,1
+holdout,case,0,0,7
+holdout,case,1,1,1
+holdout,control,0,0,64
+holdout,control,1,1,1
+holdout-property,control,0,0,5
+holdout-property,control,1,1,5

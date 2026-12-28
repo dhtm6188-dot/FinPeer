@@ -8,6 +8,17 @@ Reproducible checks for annual reports. Runs locally with synthetic examples. No
 
 [示例报告](examples/report.md) · [原始示例表](examples/source.txt) · [贡献指南](CONTRIBUTING.md) · [MIT](LICENSE)
 
+## v0.4.0 行业自适应阈值
+
+新增可选的同行比较。按行业和财年分组，逐家公司排除自身。每个指标少于 5 家有效同行时，沿用固定阈值。
+
+```bash
+python3 -m finpeer.industry examples/peers.json --metrics --format md --lang zh
+python3 -m finpeer.peer_replay docs/peer-results.csv
+```
+
+第一条命令使用虚构示例，第二条复算历史分组结果。73 家新公司的主测试中，两版都命中 1/8、误报 1/65。尚未证明误报下降，单份报告默认保留固定评分。[方法](docs/industry.md) · [完整回测](docs/peer-benchmark.md)
+
 ## v0.3.0 复核优先级和回测
 
 新增 7 个信号，总分 9 分。5 分起提示优先复核，3–4 分仅列入观察。分数不代表造假概率。命令默认使用英语，报告可切换至中文。
