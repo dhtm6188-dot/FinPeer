@@ -8,7 +8,19 @@ Reproducible checks for annual reports. Runs locally with synthetic examples. No
 
 [示例报告](examples/report.md) · [原始示例表](examples/source.txt) · [贡献指南](CONTRIBUTING.md) · [MIT](LICENSE)
 
-## v0.7.0 年报语义核查
+## 先看双模型演示，再接自己的 API
+
+在仓库根目录运行以下命令，可离线对照 GPT-6 Luna 和 DeepSeek Flash 的真实历史结果，无需密钥或付费。
+
+```bash
+python3 -m finpeer.claim_review demo
+```
+
+[查看双模型示例](docs/api-demo.md) · [接入指南](docs/providers.md) · [配置模板](examples/provider.env.example)
+
+内置两家服务的预设。其他兼容 Chat Completions 的服务可用 `--model custom`，在本地配置 HTTPS 地址、模型名和计费参数，通过环境变量 `FINPEER_API_KEY` 提供自己的密钥。项目不提供共享密钥或额度。先用 `python3 -m finpeer.claim_review run --sample` 离线查看示例报告。
+
+## 年报语义核查
 
 自动定位经营现金流解释，核对 9 个合并报表项目的变动方向。支持本地 Qwen、GPT-6 Luna 和 DeepSeek Flash。模型读取语句和目标项目，程序在本地核对数字与证据页。云端调用必须显式开启。
 

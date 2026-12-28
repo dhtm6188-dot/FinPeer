@@ -2,17 +2,36 @@
 
 English · [简体中文](README.zh-CN.md)
 
-**Do the numbers support the explanation?** FinPeer checks annual reports, links statements to financial tables and lets reviewers inspect each comparison. Version 0.7 adds an optional language-model workflow and the FinPeer-Claims dataset.
+**Do the numbers support the explanation?** FinPeer links Chinese annual report statements to financial tables. Bring your own API key or start offline. The model reads the text. FinPeer checks the numbers locally and cites the source pages.
 
-[Run a claim review](docs/claim-review.md) · [FinPeer-Claims](datasets/FinPeer-Claims/README.md) · [Study](docs/v07-study.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
+[Compare two API results](docs/api-demo.md) · [Connect your model](docs/providers.md) · [Review a PDF](docs/claim-review.md) · [FinPeer-Claims](datasets/FinPeer-Claims/README.md) · [Study](docs/v07-study.md)
 
-## Replay the new benchmark
+## Try it without a key
+
+Run from the repository root with Python 3.10 or later.
+
+```bash
+python3 -m finpeer.claim_review demo
+```
+
+The demo replays recorded predictions on 125 statement–metric pairs from 66 FY2025 reports. It shows where the models agree, disagree or lack sufficient evidence.
+
+| API model | Correct verdicts | Conflicts found | False alarms |
+|---|---:|---:|---:|
+| GPT-6 Luna | 99/125 (79.2%) | 2/2 | 2/123 |
+| DeepSeek Flash | 108/125 (86.4%) | 1/2 | 0/123 |
+
+Only two pairs were labeled as conflicts and one is ambiguous. These results measure reading accuracy. Neither a match nor a disagreement establishes fraud.
+
+## Use your own API
+
+Choose a preset or point the custom adapter at an HTTPS Chat Completions endpoint. Set your own credentials in the environment. No code changes are required. Start with the [setup guide](docs/providers.md) and [configuration template](examples/provider.env.example). Cloud requests require explicit opt-in and a budget.
+
+## Replay the full benchmark
 
 ```bash
 python3 -m finpeer.claim_benchmark datasets/FinPeer-Claims
 ```
-
-No API key is required. On 125 statement–metric pairs from 66 FY2025 reports, DeepSeek Flash matched 108 reference verdicts and GPT-6 Luna matched 99. Only two pairs were labeled as directional conflicts. Neither a match nor a disagreement establishes fraud.
 
 The issuer-level replay produced two extra false alarms. A shared model error accounted for the only additional hit. The reviewer is therefore separate from the default company score.
 

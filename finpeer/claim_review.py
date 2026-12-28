@@ -6,16 +6,13 @@ import os
 from pathlib import Path
 import random
 import re
-import urllib.request
+from decimal import Decimal, InvalidOperation
 
 from .claims import TARGETS, keyword, parse_answers, request_body, verdict
-from .experiment import digest, identifier
+from .experiment import digest
+from .claim_provider import (CLOUD, LOCAL, custom_provider, input_bound, output_bound,
+                             required, submit)
 
-CLOUD = {
-    "gpt-6-luna": ("https://api.openai.com/v1/chat/completions", "OPENAI_API_KEY"),
-    "deepseek-flash": ("https://api.deepseek.com/chat/completions", "DEEPSEEK_API_KEY"),
-}
-LOCAL = "qwen2.5-1.5b-instruct"
 DIRECTIONS = {"U", "D", "F", "X"}
 
 
@@ -43,11 +40,14 @@ def prepare(records, as_of):
     return {"as_of": as_of, "facts_digest": digest(records), "prompts": prompts}
 
 
-def batches(plan, model):
-    step = 12 if model in CLOUD else 1
+def batches(plan, model, provider=None):
+    step = 12 if model in CLOUD or model == "custom" else 1
     for n in range(0, len(plan["prompts"]), step):
         group = plan["prompts"][n:n+step]
         payload = request_body(group, model)
+        if model == "custom":
+            # Build a generic payload even if a gateway reuses a preset's model ID.
+            payload["model"] = provider.model
         if model == LOCAL:
             payload["response_format"]["schema"] = {
                 "type": "object", "properties": {"answers": {"type": "array",
@@ -57,57 +57,26 @@ def batches(plan, model):
         yield group, payload
 
 
-def reserve_micro_cny(payload):
-    """Conservative estimate using UTF-8 bytes plus overhead and full output allowance."""
-    n = len(json.dumps(payload, ensure_ascii=False).encode()) + 1024
-    m = payload.get("max_tokens", payload.get("max_completion_tokens"))
-    if payload["model"] == "deepseek-flash":
-        return 2*n + 8*m
-    if payload["model"] == "gpt-6-luna":
-        return (5*n + 15*m + 1)//2
-    raise ValueError("No cloud price for this model.")
-
-
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):
-        return None
-
-
-def submit(payload):
-    model = payload["model"]
-    headers = {"Content-Type": "application/json"}
-    if model in CLOUD:
-        url, key = CLOUD[model]
-        if not os.environ.get(key):
-            raise ValueError(f"Missing {key}.")
-        headers["Authorization"] = "Bearer " + os.environ[key]
-    elif model == LOCAL:
-        url = "http://127.0.0.1:38471/v1/chat/completions"
-    else:
-        raise ValueError("Unsupported model.")
-    req = urllib.request.Request(url, data=json.dumps(payload, ensure_ascii=False).encode(),
-                                 headers=headers, method="POST")
-    with urllib.request.build_opener(NoRedirect).open(req, timeout=100) as response:
-        return json.load(response)
-
-
-def predict(plan, model, *, cloud=False, budget=0, log=None, send=submit):
+def predict(plan, model, *, cloud=False, budget=0, log=None, send=None):
     if len({r["id"] for r in plan["prompts"]}) != len(plan["prompts"]):
         raise ValueError("Duplicate prompt ID.")
-    if model not in (*CLOUD, LOCAL, "keyword"):
+    if model not in (*CLOUD, LOCAL, "keyword", "custom"):
         raise ValueError("Unknown inference method.")
-    jobs = list(batches(plan, model))
+    provider = custom_provider() if model == "custom" else CLOUD.get(model)
+    jobs = list(batches(plan, model, provider))
     if not jobs:
         raise ValueError("No statements.")
-    if model in CLOUD:
+    if provider:
         if not cloud or log is None or not 0 < budget <= 2_000_000:
             raise ValueError("Explicit cloud consent, a fresh ledger and a positive cap up to CNY 2 are required.")
-        maximum = sum(reserve_micro_cny(p) for _, p in jobs)
+        maximum = sum(provider.reserve(p) for _, p in jobs)
         if maximum > budget:
             raise ValueError("Estimated upper bound exceeds this run's budget. No requests sent.")
+        if send is None:
+            required(provider.key_env)
         # Reserve the complete batch before the first request. Never retry a failed paid call.
         with Path(log).open("x", encoding="utf-8") as f:
-            f.write(json.dumps(dict(model=model, reserved_micro_cny=maximum,
+            f.write(json.dumps(dict(model=provider.model, reserved_micro_cny=maximum,
                                     request_count=len(jobs), plan_digest=digest(plan)))+"\n")
             f.flush()
             os.fsync(f.fileno())
@@ -116,24 +85,28 @@ def predict(plan, model, *, cloud=False, budget=0, log=None, send=submit):
         if model == "keyword":
             out = [keyword(g["text"]) for g in group]
         else:
-            response = send(payload)
+            response = send(payload) if send is not None else submit(payload, provider)
+            if not isinstance(response, dict) or not isinstance(response.get("model", ""), str):
+                raise ValueError("Invalid provider response.")
             returned = response.get("model", "")
-            if model in CLOUD and not (returned == model or returned.startswith(model+"-")):
+            if provider and not (returned == provider.model or returned.startswith(provider.model+"-")):
                 raise ValueError("Provider returned an unexpected model.")
-            if model in CLOUD:
+            if provider:
                 usage = response["usage"]
-                receipt = {k: int(usage[k]) for k in ("prompt_tokens", "completion_tokens")}
+                receipt = {k: usage[k] for k in ("prompt_tokens", "completion_tokens")}
+                if any(type(n) is not int or n < 0 for n in receipt.values()):
+                    raise ValueError("Invalid usage from provider.")
                 with Path(log).open("a", encoding="utf-8") as f:
                     f.write(json.dumps(dict(model=returned, **receipt))+"\n")
-                if (receipt["prompt_tokens"] > len(json.dumps(payload, ensure_ascii=False).encode())+1024
-                        or receipt["completion_tokens"] > payload.get("max_tokens", payload.get("max_completion_tokens"))):
+                if (receipt["prompt_tokens"] > input_bound(payload)
+                        or receipt["completion_tokens"] > output_bound(payload)):
                     raise ValueError("Provider exceeded a reserved token bound. Stopping.")
             out = parse_answers(response["choices"][0]["message"]["content"], len(group))
         for r, a in zip(group, out, strict=True):
             if r["id"] in answers:
                 raise ValueError("Duplicate record.")
             answers[r["id"]] = a
-    result = dict(model=model, plan_digest=digest(plan), answers=answers)
+    result = dict(model=provider.model if provider else model, plan_digest=digest(plan), answers=answers)
     return dict(result=result, digest=digest(result))
 
 
@@ -149,9 +122,11 @@ def join(records, plan, sealed):
 
 
 def cost(value):
-    from decimal import Decimal
-    amount = Decimal(value)
-    if not amount.is_finite() or not 0 < amount <= 2:
+    try:
+        amount = Decimal(value)
+    except InvalidOperation:
+        raise argparse.ArgumentTypeError("Invalid CNY amount.") from None
+    if not amount.is_finite() or not Decimal("0.000001") <= amount <= 2:
         raise argparse.ArgumentTypeError("CNY cap must be in (0, 2].")
     return int(amount * 1_000_000)
 
@@ -159,32 +134,54 @@ def cost(value):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="stage", required=True)
+    sub.add_parser("demo", help="Replay two recorded API results offline.")
+    run = sub.add_parser("run", help="Review a sample or extracted filing in one pass.")
+    source = run.add_mutually_exclusive_group(required=True)
+    source.add_argument("--sample", action="store_true", help="Use a fictional two-target example.")
+    source.add_argument("--records", type=Path, help="JSON from finpeer.claim_extract")
+    run.add_argument("--as-of", help="Cutoff date for filing records, YYYY-MM-DD")
     prep = sub.add_parser("prepare")
     prep.add_argument("records", type=Path)
     prep.add_argument("--as-of", required=True)
     infer = sub.add_parser("predict")
     infer.add_argument("plan", type=Path)
-    infer.add_argument("--model", choices=[*CLOUD, LOCAL, "keyword"], default="keyword")
-    infer.add_argument("--allow-cloud", action="store_true")
-    infer.add_argument("--budget-cny", type=cost, default=0)
-    infer.add_argument("--ledger", type=Path)
+    for parser in (infer, run):
+        parser.add_argument("--model", choices=[*CLOUD, LOCAL, "keyword", "custom"], default="keyword")
+        parser.add_argument("--allow-cloud", action="store_true")
+        parser.add_argument("--budget-cny", type=cost, default=0)
+        parser.add_argument("--ledger", type=Path)
     review = sub.add_parser("review")
     for field in ("records", "plan", "predictions"):
         review.add_argument(field, type=Path)
     review.add_argument("--format", choices=("json", "md"), default="json")
-    review.add_argument("--lang", choices=("en", "zh"), default="en")
+    run.add_argument("--format", choices=("json", "md"), default="md")
+    for parser in (review, run):
+        parser.add_argument("--lang", choices=("en", "zh"), default="en")
     args = p.parse_args()
     def read(path):
         return json.loads(path.read_text(encoding="utf-8"))
     try:
-        if args.stage == "prepare":
+        if args.stage == "demo":
+            from .api_demo import replay
+            print(replay(), end="")
+            return
+        if args.stage == "run":
+            from .claim_demo import demo
+            if args.records and not args.as_of:
+                p.error("--records requires --as-of YYYY-MM-DD")
+            rows = demo() if args.sample else read(args.records)
+            plan = prepare(rows, args.as_of or "2031-03-31")
+            sealed = predict(plan, args.model, cloud=args.allow_cloud,
+                             budget=args.budget_cny, log=args.ledger)
+            payload = join(rows, plan, sealed)
+        elif args.stage == "prepare":
             payload = prepare(read(args.records), args.as_of)
         elif args.stage == "predict":
             payload = predict(read(args.plan), args.model, cloud=args.allow_cloud,
                               budget=args.budget_cny, log=args.ledger)
         else:
             payload = join(read(args.records), read(args.plan), read(args.predictions))
-        if args.stage == "review" and args.format == "md":
+        if args.stage in ("run", "review") and args.format == "md":
             from .claim_report import render
             print(render(payload, args.lang), end="")
         else:

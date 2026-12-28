@@ -20,6 +20,7 @@ jobs:
       - run: python -m finpeer.peer_replay docs/peer-results.csv
       - run: python -m finpeer.ml_replay docs/ml-results.csv | diff -u docs/ml-tables.md -
       - run: python -m finpeer.evidence_replay docs/v06-counts.csv | diff -u docs/v06-table.md -
+      - run: python -m finpeer.claim_review demo | diff -u docs/api-demo.md -
       - run: python -m finpeer.claim_benchmark datasets/FinPeer-Claims | diff -u docs/v07-table.md -
       - run: |
           mkdir -p local

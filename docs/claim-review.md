@@ -2,6 +2,8 @@
 
 The optional reviewer separates interpretation from calculation. It retrieves Chinese management explanations about operating cash flow, asks a language model to identify a direction for each target, then uses local tables to decide whether that direction agrees with the numbers. No trained model or API key is bundled.
 
+[Compare two recorded API runs](api-demo.md) · [Use your own provider](providers.md)
+
 ## Start without a network connection
 
 From the repository root, run the following with Python 3.10+.
