@@ -8,6 +8,18 @@ Reproducible checks for annual reports. Runs locally with synthetic examples. No
 
 [示例报告](examples/report.md) · [原始示例表](examples/source.txt) · [贡献指南](CONTRIBUTING.md) · [MIT](LICENSE)
 
+## v0.7.0 年报语义核查
+
+自动定位经营现金流解释，核对 9 个合并报表项目的变动方向。支持本地 Qwen、GPT-6 Luna 和 DeepSeek Flash。模型读取语句和目标项目，程序在本地核对数字与证据页。云端调用必须显式开启。
+
+```bash
+python3 -m finpeer.claim_benchmark datasets/FinPeer-Claims --lang zh
+```
+
+[使用步骤](docs/claim-review.md) · [数据集](datasets/FinPeer-Claims/README.md) · [实验报告](docs/v07-study.md)
+
+66 家公司、125 对陈述和报表项目中，只有 2 处被标为方向冲突。公司层面回放出现共同误读，语义提示不会自动改变公司得分。
+
 ## v0.6.0 年报文本与外部证据
 
 新增管理层讨论文本特征、与沪深 300 的行情对照、单独披露的三季报核对，以及 2007—2026 年证监会处罚栏目索引。年度统计以发布日期为准，2026 年截至 12 月 28 日。检索命中后仍需逐项核实公司及涉事财年。

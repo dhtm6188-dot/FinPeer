@@ -2,6 +2,22 @@
 
 English · [简体中文](README.zh-CN.md)
 
+**Do the numbers support the explanation?** FinPeer checks annual reports, links statements to financial tables and lets reviewers inspect each comparison. Version 0.7 adds an optional language-model workflow and the FinPeer-Claims dataset.
+
+[Run a claim review](docs/claim-review.md) · [FinPeer-Claims](datasets/FinPeer-Claims/README.md) · [Study](docs/v07-study.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
+
+## Replay the new benchmark
+
+```bash
+python3 -m finpeer.claim_benchmark datasets/FinPeer-Claims
+```
+
+No API key is required. On 125 statement–metric pairs from 66 FY2025 reports, DeepSeek Flash matched 108 reference verdicts and GPT-6 Luna matched 99. Only two pairs were labeled as directional conflicts. Neither a match nor a disagreement establishes fraud.
+
+The issuer-level replay produced two extra false alarms. A shared model error accounted for the only additional hit. The reviewer is therefore separate from the default company score.
+
+## Earlier evidence workflow · v0.6
+
 FinPeer checks annual reports and helps reviewers trace financial signals to their sources. **v0.6.0** adds management discussion features, market comparisons, a separate quarterly filing check and a 20-year enforcement index.
 
 [Evidence workflow](docs/multisource.md) · [Historical results](docs/v06-study.md) · [Enforcement coverage](docs/enforcement.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)

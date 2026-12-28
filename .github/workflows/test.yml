@@ -20,6 +20,13 @@ jobs:
       - run: python -m finpeer.peer_replay docs/peer-results.csv
       - run: python -m finpeer.ml_replay docs/ml-results.csv | diff -u docs/ml-tables.md -
       - run: python -m finpeer.evidence_replay docs/v06-counts.csv | diff -u docs/v06-table.md -
+      - run: python -m finpeer.claim_benchmark datasets/FinPeer-Claims | diff -u docs/v07-table.md -
+      - run: |
+          mkdir -p local
+          python -m finpeer.claim_demo > local/records.json
+          python -m finpeer.claim_review prepare local/records.json --as-of 2031-03-31 > local/plan.json
+          python -m finpeer.claim_review predict local/plan.json > local/predictions.json
+          python -m finpeer.claim_review review local/records.json local/plan.json local/predictions.json --format md
   optional-ml:
     runs-on: ubuntu-latest
     steps:
