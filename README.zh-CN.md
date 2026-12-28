@@ -1,5 +1,9 @@
 # FinPeer
 
+[**打开 FinPeer 网页版 →**](https://dhtm6188-dot.github.io/FinPeer/)　·　[双模型演示](https://dhtm6188-dot.github.io/FinPeer/#demo)　·　[网页使用指南](docs/web.md)
+
+**v0.8.0** 支持浏览器直接核查中文年报，无需安装或敲命令。选择 **Try a sample report** 试用，或拖入文字版 PDF，确认财年后点 **Run review**。默认使用本地关键词规则。选择 **API settings** 可接入自己的模型，核对发送地址和脱敏摘录后再授权。原始 PDF 在浏览器本地解析。
+
 [English](README.md) · 简体中文
 
 **给年报写可复现的测试。** 用 Python 复算披露数据，输出带页码、计算过程和核查建议的 Markdown 报告。

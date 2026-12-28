@@ -1,5 +1,9 @@
 # FinPeer
 
+[**Open FinPeer Web →**](https://dhtm6188-dot.github.io/FinPeer/)　·　[Model demo](https://dhtm6188-dot.github.io/FinPeer/#demo)　·　[Web guide](docs/web.md)
+
+**v0.8.0** brings report review to the browser. Drop a text-based Chinese annual report into the workspace, confirm the fiscal year and inspect the results with page links. Start with a sample or use your own API key. The PDF stays on your device. Cloud review requires confirmation of the masked excerpts and destination.
+
 English · [简体中文](README.zh-CN.md)
 
 **Do the numbers support the explanation?** FinPeer links Chinese annual report statements to financial tables. Bring your own API key or start offline. The model reads the text. FinPeer checks the numbers locally and cites the source pages.
