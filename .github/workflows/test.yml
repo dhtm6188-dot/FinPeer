@@ -18,3 +18,18 @@ jobs:
       - run: python -m finpeer.replay docs/benchmark.csv
       - run: python -m finpeer.industry examples/peers.json --metrics --format md | diff -u examples/peers.md -
       - run: python -m finpeer.peer_replay docs/peer-results.csv
+      - run: python -m finpeer.ml_replay docs/ml-results.csv | diff -u docs/ml-tables.md -
+  optional-ml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-ml.txt
+      - run: python -m unittest discover -s tests -p test_experiment.py -v
+      - run: python -m finpeer.ml_demo local/demo
+      - run: python -m finpeer.experiment predict local/demo/plan.json local/demo/predictions.json
+      - run: python -m finpeer.experiment evaluate local/demo/predictions.json local/demo/labels.json

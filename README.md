@@ -2,11 +2,29 @@
 
 English · [简体中文](README.zh-CN.md)
 
-FinPeer checks annual reports and shows which financial signals deserve a closer look. **v0.4.0 adds optional industry thresholds.** Compare each issuer with other firms in the same industry and fiscal year, see which points changed, and measure false alarms side by side.
+FinPeer helps reviewers decide which annual reports deserve a closer look. Version 0.5.0 adds an optional **seven-method benchmark** with separate model fitting, unlabeled calibration, and later-year evaluation.
 
-[Peer comparison](examples/peers.md) · [How the thresholds work](docs/industry.md) · [Paired benchmark](docs/peer-benchmark.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
+[Historical results](docs/ml-benchmark.md) · [Run the experiment](docs/ml.md) · [Compare all methods](docs/ml-tables.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
 
-## Start here
+## What did machine learning add?
+
+On 104 held-out reports that both methods could score, the primary hybrid flagged one of six known cases and none of 98 controls. The default rule flagged no cases and two controls. On the wider 139-company test, the hybrid still missed 12 of 14 cases. The small sample limits the conclusion.
+
+| Stage | Issuers | Role |
+|---|---:|---|
+| FY2016–2018 | 303 | Fit models and preprocessing |
+| FY2022 | 82 | Set thresholds without labels |
+| FY2023 | 139 | Save predictions before joining labels |
+
+Use Python 3.10+ from the project root to replay published rates without any packages.
+
+```bash
+python3 -m finpeer.ml_replay docs/ml-results.csv
+```
+
+For training, install the [optional dependencies](requirements-ml.txt) and follow the [offline synthetic example](docs/ml.md). The fixed rules remain the default for single reports.
+
+## Compare peers
 
 Run from the project root with Python 3.10 or later. These examples use the standard library and work offline.
 

@@ -8,6 +8,16 @@ Reproducible checks for annual reports. Runs locally with synthetic examples. No
 
 [示例报告](examples/report.md) · [原始示例表](examples/source.txt) · [贡献指南](CONTRIBUTING.md) · [MIT](LICENSE)
 
+## v0.5.0 机器学习与多模型对照
+
+303 家公司用于训练，另用 82 家无标签公司确定阈值，最后在 139 家不同公司的 2023 年报上检验。默认规则与混合模型都能评分的 104 家公司中，混合模型多检出 1 家，少误报 2 家。全体测试样本中仍漏报 12/14，不能据此推断全市场有效性。
+
+```bash
+python3 -m finpeer.ml_replay docs/ml-results.csv --lang zh
+```
+
+[完整结果](docs/ml-benchmark.md) · [训练与防泄漏方法](docs/ml.md) · [七种方法的混淆矩阵](docs/ml-tables.md)
+
 ## v0.4.0 行业自适应阈值
 
 新增可选的同行比较。按行业和财年分组，逐家公司排除自身。每个指标少于 5 家有效同行时，沿用固定阈值。
