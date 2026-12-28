@@ -1,0 +1,40 @@
+{
+  "company": "FinPeer 教学工厂",
+  "year": 2030,
+  "synthetic": true,
+  "source": "demo",
+  "units": {
+    "product": "保温杯",
+    "unit": "件",
+    "other_net": null,
+    "opening": 1200,
+    "made": 8000,
+    "sold": 7500,
+    "ending": 1675,
+    "pages": [
+      "demo:1"
+    ]
+  },
+  "clients": {
+    "revenue_yuan": "20000000.00",
+    "top5_wan": "800.00",
+    "reported_percent": "40.00",
+    "new_in_top5_wan": [
+      "150.00",
+      "100.00"
+    ],
+    "pages": [
+      "demo:1"
+    ]
+  },
+  "inventory": {
+    "opening_net_yuan": "320000.00",
+    "closing_net_yuan": "390000.00",
+    "signed_loss_yuan": "-5000.00",
+    "cash_adjustment_yuan": "-75000.00",
+    "pages": [
+      "demo:1"
+    ]
+  },
+  "sha256": "d353856bd7c16536c0c331ca0e71485ad2d8f03bb627d901ddaa6166890472bb"
+}
