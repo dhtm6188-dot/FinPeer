@@ -4,13 +4,18 @@ const {join} = require("node:path");
 const vm = require("node:vm");
 const dir = process.argv[2];
 const src = name => readFileSync(join(dir,name),"utf8");
+const key = "ephemeral-test-only";
 let calls = 0;
 const sandbox = {URL,TextEncoder,AbortSignal,fetch:async (url,opts)=>{
   calls++;
   assert.equal(url,"https://gateway.example/v1/chat/completions");
   assert.equal(opts.redirect,"error");
   assert.equal(opts.credentials,"omit");
-  assert.equal(opts.headers.Authorization,"Bearer example");
+  assert.equal(opts.headers.Authorization,"Bearer "+key);
+  assert.equal(opts.referrerPolicy,"no-referrer");
+  assert.equal(opts.cache,"no-store");
+  assert.ok(!opts.body.includes(key));
+  assert.ok(!url.includes(key));
   return {ok:true,json:async ()=>({model:"reader",usage:{prompt_tokens:120,completion_tokens:8},
     choices:[{message:{content:JSON.stringify({answers:calls===1?["D","U"]:["unknown"]})}}]})};
 }};
@@ -46,10 +51,13 @@ for(const [key,model] of Object.entries(FP.models)) {
   else assert.equal(body.thinking.type,"disabled");
 }
 (async()=>{
-  const run=c=>infer(prepared,c,"example",()=>{},new AbortController().signal);
+  const run=c=>infer(prepared,c,key,()=>{},new AbortController().signal);
   await assert.rejects(run({...cfg,cap:0}));
   assert.equal(calls,0);
+  await assert.rejects(infer(prepared,cfg,"",()=>{},new AbortController().signal));
+  assert.equal(calls,0);
   const result=await run(cfg);
+  assert.ok(!JSON.stringify(result).includes(key));
   assert.equal(result.codes.join(""),"DU");
   await assert.rejects(run(cfg));
   assert.equal(calls,2);

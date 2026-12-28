@@ -122,9 +122,11 @@ function plan(rows, cfg) {
   }
   return {jobs,reserve:reserve/1e6};
 }
+// Only local, fixed messages may be shown in the UI. Never echo a response body.
+class ReviewError extends Error {}
 async function infer(prepared,cfg,key,progress,signal) {
   if (!key || !prepared.jobs.length || !(prepared.reserve>0 && prepared.reserve<=cfg.cap && cfg.cap<=2))
-    throw Error("Check the key and the estimated budget before sending.");
+    throw new ReviewError("Check the key and the estimated budget before sending.");
   const codes = [];
   let tokens=0;
   for (const [i,job] of prepared.jobs.entries()) {
@@ -132,19 +134,19 @@ async function infer(prepared,cfg,key,progress,signal) {
     const response = await fetch(cfg.url,{method:"POST",redirect:"error",credentials:"omit",
       referrerPolicy:"no-referrer",cache:"no-store",signal:AbortSignal.any([signal,AbortSignal.timeout(100000)]),
       headers:{"Content-Type":"application/json",Authorization:"Bearer "+key},body:job.request});
-    if (!response.ok) throw Error("Provider returned HTTP "+response.status+". Check your endpoint, key and quota.");
+    if (!response.ok) throw new ReviewError("Provider returned HTTP "+response.status+". Check your endpoint, key and quota.");
     const data = await response.json();
     if (typeof data?.model!=="string" || !(data.model===cfg.model || data.model.startsWith(cfg.model+"-")))
-      throw Error("Unexpected model in response.");
+      throw new ReviewError("Unexpected model in response.");
     const usage = data.usage;
     if (![usage?.prompt_tokens,usage?.completion_tokens].every(x=>Number.isSafeInteger(x)&&x>=0) ||
         usage.prompt_tokens>job.bound || usage.completion_tokens>job.limit)
-      throw Error("Invalid or unexpected token usage. Stopped.");
+      throw new ReviewError("Invalid or unexpected token usage. Stopped.");
     tokens += usage.prompt_tokens+usage.completion_tokens;
     const content = JSON.parse(data.choices[0].message.content);
     if (Object.keys(content).length!==1 || !Array.isArray(content.answers) ||
         content.answers.length!==job.count || content.answers.some(x=>!["U","D","X","F"].includes(x)))
-      throw Error("The returned direction codes did not match the questions.");
+      throw new ReviewError("The returned direction codes did not match the questions.");
     codes.push(...content.answers);
   }
   return {codes,tokens};

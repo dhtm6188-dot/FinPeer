@@ -41,14 +41,14 @@ function chart(){
   }).join("");
 }
 const paper=`<svg width="122" height="84" viewBox="0 0 122 84" aria-hidden="true">
-<g fill="#dbefe9" stroke="#a1d4c6"><rect x="30" y="12" width="48" height="62" rx="6" transform="rotate(-14 54 43)"/>
+<g fill="#ffe9eb" stroke="#efb4bc"><rect x="30" y="12" width="48" height="62" rx="6" transform="rotate(-14 54 43)"/>
 <rect x="47" y="12" width="48" height="62" rx="6" transform="rotate(14 71 43)"/></g>
-<path d="M40 5h28l15 15v49q0 6-6 6H40q-6 0-6-6V11q0-6 6-6" fill="#fff" stroke="#72b6a4" stroke-width="1.6"/>
-<path d="M68 5v11q0 4 4 4h11" fill="#e0f6eb" stroke="#72b6a4" stroke-width="1.6"/>
-<path d="M44 26h15m-15 7h28M44 40h28m-28 7h20" stroke="#bddbd4" stroke-linecap="round" stroke-width="3"/>
-<rect x="27" y="51" width="35" height="18" rx="4" fill="#e5634f"/><text x="44" y="64" font-size="11" fill="white" text-anchor="middle" font-weight="700">PDF</text>
-<circle cx="85" cy="59" r="16" fill="#087664" stroke="#fff" stroke-width="2.5"/><path d="M85 66V52m-6 6 6-6 6 6" stroke="white" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-let report=null, selection="local", cfg=null, secret="", busy=false, result=null, scanID=0;
+<path d="M40 5h28l15 15v49q0 6-6 6H40q-6 0-6-6V11q0-6 6-6" fill="#fff" stroke="#de7b89" stroke-width="1.6"/>
+<path d="M68 5v11q0 4 4 4h11" fill="#ffedf0" stroke="#de7b89" stroke-width="1.6"/>
+<path d="M44 26h15m-15 7h28M44 40h28m-28 7h20" stroke="#dfdbdf" stroke-linecap="round" stroke-width="3"/>
+<rect x="27" y="51" width="35" height="18" rx="4" fill="#c61b33"/><text x="44" y="64" font-size="11" fill="white" text-anchor="middle" font-weight="700">PDF</text>
+<circle cx="85" cy="59" r="16" fill="#d81d39" stroke="#fff" stroke-width="2.5"/><path d="M85 66V52m-6 6 6-6 6 6" stroke="white" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+let report=null, selection="local", cfg=null, running=null, busy=false, result=null, scanID=0;
 const years = Object.fromEntries(Array.from({length:40},(_,i)=>[new Date().getFullYear()-i,new Date().getFullYear()-i]));
 function yearsList(value) {
   return `<div class="select">${ic("year")}<select id="fy"><option value="">Auto-detect</option>${Object.keys(years).reverse().map(y=>`<option ${Number(y)===value?"selected":""}>${y}</option>`).join("")}</select>${ic("down")}</div>`;
@@ -82,7 +82,7 @@ function updateRun(){
   if (!$("#run")) return;
   const local=selection==="local", ready=selection===cfg?.kind;
   $("#model").disabled=busy;$("#fy").disabled=busy;
-  $("#hint").innerHTML=local?"Runs offline. No API key needed.":`<button class="link" id="setup">${ready?"Edit API settings":"Configure API key"} ↗</button>`;
+  $("#hint").innerHTML=local?"Runs offline. No API key needed.":`<button class="link" id="setup">${ready?"Edit API settings":"Configure provider"} ↗</button>`;
   if ($("#setup")) $("#setup").onclick=()=>settings(selection);
   $("#run").innerHTML=(local?"Run review":ready?"Preview review":"Set up API")+" "+ic("arrow");
   $("#run").disabled=busy || Boolean(report && !report.rows.length);
@@ -154,10 +154,19 @@ async function scan(file) {
     fileArea(/^(Choose |No selectable|This file)/.test(err.message)?err.message:"Unable to read this PDF. Check that it is valid, unlocked and has selectable text.");
   }
 }
+function clearKey() {
+  const field=$("#key");
+  if (field) field.value="";
+}
+function closeDialog() {
+  clearKey();
+  modal.close();
+}
 function dialog(title,html) {
   modal.innerHTML=`<div class="dialogTitle"><h2 id="modalTitle">${title}</h2><button class="icon" id="close" aria-label="Close">${ic("close")}</button></div>${html}`;
-  $("#close").onclick=()=>modal.close();
-  modal.onclose=()=>{if(!modal.open)modal.innerHTML="";};
+  $("#close").onclick=closeDialog;
+  modal.oncancel=clearKey;
+  modal.onclose=()=>{if(!modal.open){clearKey(); modal.innerHTML="";}};
   modal.showModal();
   modal.scrollTop=0;
 }
@@ -165,15 +174,14 @@ function settings(kind) {
   if (busy) return notice("Please wait for the current review.");
   const initial=kind || cfg?.kind || (selection==="local"?"deepseek-flash":selection);
   const {local,...providers}=names;
-  dialog("API settings",`<p>Use your own provider account. The key stays in memory until cleared or this page reloads.</p>
+  dialog("API settings",`<p>Choose a provider and a budget. Enter a restricted API key only on the final preview for each run.</p>
     <form id="config" autocomplete="off"><label for="kind">Provider</label>${select("kind","model",providers,initial)}
-    <div id="fields"></div><label for="key">API key</label>
-    <input type="password" autocomplete="new-password" id="key" placeholder="Paste a provider-specific key" required maxlength="2048">
+    <div id="fields"></div>
     <label for="cap">Estimated spending limit per run (CNY)</label>
     <input type="number" id="cap" min="0.01" max="2" step="0.01" value="${cfg?.cap||1}" required>
     <p class="note">Up to ¥2 per run. Estimates depend on token rates. Use a restricted key and a service that permits browser requests.</p>
     <p class="error" role="alert" id="error"></p>
-    <div class="actions"><button type="button" class="link" id="clear">Clear key</button><button class="primary" type="submit">Use provider ${ic("check")}</button></div></form>`);
+    <div class="actions"><button type="button" class="link" id="clear">Reset settings</button><button class="primary" type="submit">Use provider ${ic("check")}</button></div></form>`);
   function fields() {
     const type=$("#kind").value, prev=cfg?.kind===type ? cfg:null;
     $("#fields").innerHTML=type==="custom"?`
@@ -184,13 +192,11 @@ function settings(kind) {
       `<p class="note">${FP.models[type].url}<br>Estimated input / output per million tokens　¥${FP.models[type].input} / ¥${FP.models[type].output}</p>`;
     if(type==="custom") {
       if (prev) for (const [id,k] of [["base","base"],["modelID","model"],["input","input"],["output","output"]]) $("#"+id).value=prev[k];
-      $("#base").oninput=()=>$("#key").value="";
     }
-    $("#key").value=prev?secret:"";
     $("#error").textContent="";
   }
   fields();$("#kind").onchange=fields;
-  $("#clear").onclick=()=>{cfg=null;secret="";selection="local";$("#key").value="";modal.close();refreshSettings();notice("API key cleared.");};
+  $("#clear").onclick=()=>{cfg=null;selection="local";closeDialog();refreshSettings();notice("Using local keywords.");};
   $("#config").onsubmit=e=>{
     e.preventDefault();
     try {
@@ -199,9 +205,9 @@ function settings(kind) {
       const provider=FP.models[k] || {url:endpoint(base),input:Number($("#input").value),output:Number($("#output").value)};
       const model=k==="custom"?$("#modelID").value.trim():k;
       if(!/^[a-zA-Z0-9][a-zA-Z0-9_.:/@-]{0,199}$/.test(model)) throw Error("Check your model ID.");
-      if(!/^[!-~]+$/.test($("#key").value.trim())) throw Error("Enter a key without whitespace.");
+      if (/sk-[a-z0-9_-]{16,}/i.test(model+" "+provider.url)) throw Error("Keep API keys out of the model ID and URL.");
       cfg={...provider,kind:k,model,base,cap:Number($("#cap").value)};
-      selection=k;secret=$("#key").value.trim();$("#key").value="";modal.close();
+      selection=k;closeDialog();
       refreshSettings();notice("Provider ready. No request sent.");
     } catch(err) {$("#error").textContent=err.message;}
   };
@@ -218,6 +224,7 @@ function review() {
     complete(report.rows.map(r=>keyword(mask(r.text))),"Local keywords");
     return;
   }
+  if(window.top!==window.self) return notice("Open FinPeer directly in its own tab for cloud review.");
   if(!cfg || cfg.kind!==selection) return settings(selection);
   const active=report.rows.filter(r=>r.table);
   if(!active.length) {complete(report.rows.map(()=>"X"),"No comparable evidence · no API call");return;}
@@ -228,33 +235,47 @@ function review() {
     <p>Only the instructions, target names and masked text below go to this endpoint with your key. Names may remain in the text.</p>
     <div class="preview">${active.map(r=>`<div><b>${target(r)}</b><p>${esc(mask(r.text))}</p></div>`).join("")}</div>
     <details><summary>System instructions</summary><p>${esc(FP.prompt)}</p></details>
+    ${over?"":`<label for="key">API key for this run</label>
+    <input type="password" id="key" required maxlength="2048" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste a restricted provider key">
+    <p class="privacy note">${ic("lock")}FinPeer sends the key directly to the provider above. It is never saved for another run or included in exports.</p>`}
     ${over?'<p class="error">Estimate exceeds your budget. No request sent.</p>':'<label class="consent"><input type="checkbox" id="agree"> I trust this endpoint and approve sending these excerpts and paying my provider.</label>'}
     <div class="actions"><button class="link" id="cancel">Cancel</button><button class="primary" disabled id="send">Send &amp; review ${ic("arrow")}</button></div>`);
-  $("#cancel").onclick=()=>modal.close();
+  $("#cancel").onclick=closeDialog;
   if(over) return;
-  $("#agree").onchange=e=>$("#send").disabled=!e.target.checked;
+  const approved=()=>$("#agree").checked && /^[!-~]+$/.test($("#key").value.trim());
+  $("#agree").onchange=$("#key").oninput=()=>$("#send").disabled=!approved();
   $("#send").onclick=async()=>{
-    if(busy || !$("#agree").checked)return;
+    if(busy || !approved())return;
+    const key=$("#key").value.trim();
+    if (key.length>=8 && [cfg.url,cfg.model,...jobs.map(j=>j.request)].some(v=>v.includes(key))) {
+      clearKey();
+      $("#send").disabled=true;
+      $("#key").placeholder="Remove the key from URL, model or text";
+      return;
+    }
+    clearKey();
     busy=true;
     const control=new AbortController();
+    running=control;
     modal.innerHTML='<h2 id="modalTitle">Review in progress</h2><p id="request"></p><progress></progress><button class="outline" id="stop">Stop review</button>';
     $("#stop").onclick=()=>control.abort();
     modal.oncancel=e=>{e.preventDefault();control.abort();};
     try {
-      const response=await infer({jobs,reserve},cfg,secret,(i,n)=>{
+      const response=await infer({jobs,reserve},cfg,key,(i,n)=>{
         $("#request").textContent=`Sending batch ${i} of ${n}`;
         $("dialog progress").value=(i-1)/n;
       },control.signal);
+      if (control.signal.aborted) return;
       let n=0;
       modal.close();
       complete(report.rows.map(r=>r.table?response.codes[n++]:"X"),cfg.model,response.tokens);
     } catch(e) {
       const reason=control.signal.aborted?"Stopped.":e.name==="TimeoutError"?"Timed out.":
         e instanceof TypeError?"Request failed. Check your network and whether the provider allows this browser origin (CORS).":
-        e instanceof SyntaxError?"Invalid provider response.":e.message;
+        e instanceof ReviewError?e.message:"Invalid provider response.";
       modal.innerHTML=`<h2 id="modalTitle">Review interrupted</h2><p class="error">${esc(reason)}</p><p>Sent requests may be billable. No automatic retries.</p><button class="outline" id="dismiss">Close</button>`;
       $("#dismiss").onclick=()=>modal.close();
-    } finally {busy=false;modal.oncancel=null;}
+    } finally {busy=false;running=null;modal.oncancel=null;}
   };
 }
 function complete(codes,method,tokens=0) {
@@ -329,8 +350,11 @@ function route(){
   else workspace();
   window.scrollTo(0,0);
 }
-window.addEventListener("hashchange",route);
-window.addEventListener("pagehide",()=>{secret="";cfg=null;selection="local";if(modal.open) modal.close();});
+window.addEventListener("hashchange",()=>{
+  if (modal.open && !running) closeDialog();
+  route();
+});
+window.addEventListener("pagehide",()=>{running?.abort();cfg=null;selection="local";closeDialog();modal.replaceChildren();});
 window.addEventListener("pageshow",event=>{if(event.persisted){route();refreshSettings();}});
 for(const name of ["drop","dragover"]) window.addEventListener(name,e=>e.preventDefault());
 route();
