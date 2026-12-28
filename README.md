@@ -2,11 +2,27 @@
 
 English · [简体中文](README.zh-CN.md)
 
-FinPeer helps reviewers decide which annual reports deserve a closer look. Version 0.5.0 adds an optional **seven-method benchmark** with separate model fitting, unlabeled calibration, and later-year evaluation.
+FinPeer checks annual reports and helps reviewers trace financial signals to their sources. **v0.6.0** adds management discussion features, market comparisons, a separate quarterly filing check and a 20-year enforcement index.
+
+[Evidence workflow](docs/multisource.md) · [Historical results](docs/v06-study.md) · [Enforcement coverage](docs/enforcement.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
+
+## What did the additional evidence change?
+
+On 153 new issuers, the combined model flagged **1 of 14 cases and 1 of 139 controls**. The original hybrid flagged no cases and three controls. The text variant found three cases but generated five false alarms. Thirteen cases still went undetected by the combined model. The default rules remain unchanged.
+
+Replay the published counts offline with Python 3.10 or later.
+
+```bash
+python3 -m finpeer.evidence_replay docs/v06-counts.csv
+```
+
+See the [full comparison](docs/v06-table.md) or [train on synthetic data](docs/multisource.md). The [CSRC index](docs/decisions.csv) aggregates public listings by year and office. A search lead requires human verification before it becomes a training label.
+
+## Earlier seven-method benchmark · v0.5
 
 [Historical results](docs/ml-benchmark.md) · [Run the experiment](docs/ml.md) · [Compare all methods](docs/ml-tables.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
 
-## What did machine learning add?
+### What did machine learning add?
 
 On 104 held-out reports that both methods could score, the primary hybrid flagged one of six known cases and none of 98 controls. The default rule flagged no cases and two controls. On the wider 139-company test, the hybrid still missed 12 of 14 cases. The small sample limits the conclusion.
 

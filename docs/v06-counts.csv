@@ -1,0 +1,11 @@
+fiscal_year,method,tp,fn,fp,tn
+2023,v0.5,0,9,3,63
+2023,finance,0,9,1,65
+2023,finance_text,2,7,5,61
+2023,finance_market,0,9,1,65
+2023,combined,0,9,1,65
+2024,v0.5,0,5,0,73
+2024,finance,0,5,0,73
+2024,finance_text,1,4,0,73
+2024,finance_market,1,4,0,73
+2024,combined,1,4,0,73

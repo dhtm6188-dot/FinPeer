@@ -19,6 +19,7 @@ jobs:
       - run: python -m finpeer.industry examples/peers.json --metrics --format md | diff -u examples/peers.md -
       - run: python -m finpeer.peer_replay docs/peer-results.csv
       - run: python -m finpeer.ml_replay docs/ml-results.csv | diff -u docs/ml-tables.md -
+      - run: python -m finpeer.evidence_replay docs/v06-counts.csv | diff -u docs/v06-table.md -
   optional-ml:
     runs-on: ubuntu-latest
     steps:
@@ -33,3 +34,7 @@ jobs:
       - run: python -m finpeer.ml_demo local/demo
       - run: python -m finpeer.experiment predict local/demo/plan.json local/demo/predictions.json
       - run: python -m finpeer.experiment evaluate local/demo/predictions.json local/demo/labels.json
+      - run: python -m unittest discover -s tests -p test_evidence.py -v
+      - run: python -m finpeer.evidence_demo local/paired
+      - run: python -m finpeer.multisource predict local/paired/plan.json local/paired/evidence.json local/paired/predictions.json
+      - run: python -m finpeer.multisource evaluate local/paired/predictions.json local/paired/labels.json

@@ -143,6 +143,10 @@ def cutoff(scores):
 
 
 def fit_predict(plan):
+    return _fit_predict(plan)
+
+
+def _fit_predict(plan, extra_names=(), extra_rows=None):
     check_plan(plan)
     import numpy as np
     import sklearn
@@ -153,6 +157,8 @@ def fit_predict(plan):
 
     def matrix(rows):
         values, points = zip(*(fields(r["inputs"]) for r in rows))
+        if extra_rows is not None:
+            values = [tuple(v) + tuple(extra_rows[r["issuer"]]) for r, v in zip(rows, values)]
         return np.array(values, dtype=float), np.array([0 if p is None else p for p in points])
 
     train, _ = matrix(plan["train"])
@@ -201,7 +207,7 @@ def fit_predict(plan):
                           "xgboost": xgboost.__version__},
                 sizes={k: len(plan[k]) for k in ("train", "calibration", "test")},
                 training_positives=int(y.sum()), thresholds=thresholds,
-                preprocessing=dict(zip(FEATURES, zip(med.tolist(), lo.tolist(), hi.tolist()))),
+                preprocessing=dict(zip(FEATURES + tuple(extra_names), zip(med.tolist(), lo.tolist(), hi.tolist()))),
                 predictions=predictions)
 
 

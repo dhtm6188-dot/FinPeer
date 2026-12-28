@@ -8,6 +8,18 @@ Reproducible checks for annual reports. Runs locally with synthetic examples. No
 
 [示例报告](examples/report.md) · [原始示例表](examples/source.txt) · [贡献指南](CONTRIBUTING.md) · [MIT](LICENSE)
 
+## v0.6.0 年报文本与外部证据
+
+新增管理层讨论文本特征、与沪深 300 的行情对照、单独披露的三季报核对，以及 2007—2026 年证监会处罚栏目索引。年度统计以发布日期为准，2026 年截至 12 月 28 日。检索命中后仍需逐项核实公司及涉事财年。
+
+新测试集有 153 家公司。完整模型命中 1/14、误报 1/139，旧版混合模型命中 0/14、误报 3/139。漏报仍多，保留原有默认规则。
+
+```bash
+python3 -m finpeer.evidence_replay docs/v06-counts.csv --lang zh
+```
+
+[回测结果](docs/v06-study.md) · [证据与模型流程](docs/multisource.md) · [监管目录](docs/enforcement.md)
+
 ## v0.5.0 机器学习与多模型对照
 
 303 家公司用于训练，另用 82 家无标签公司确定阈值，最后在 139 家不同公司的 2023 年报上检验。默认规则与混合模型都能评分的 104 家公司中，混合模型多检出 1 家，少误报 2 家。全体测试样本中仍漏报 12/14，不能据此推断全市场有效性。
