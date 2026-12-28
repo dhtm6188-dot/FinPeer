@@ -1,25 +1,25 @@
 {
-  "company": "FinPeer 教学工厂",
+  "company": "FinPeer Demo Factory",
   "year": 2030,
   "synthetic": true,
   "source": "demo",
   "tables": {
     "units": {
-      "constants": {"product": "保温杯", "unit": "件", "other_net": null},
-      "rows": [[1, "保温杯", ["opening", "made", "sold", "ending"]]]
+      "constants": {"product": "Insulated cups", "unit": "units", "other_net": null},
+      "rows": [[1, "Cups", ["opening", "made", "sold", "ending"]]]
     },
     "clients": {
       "rows": [
-        [1, "营业收入_元", ["revenue_yuan"]],
-        [1, "前五客户_万元及占比", ["top5_wan", "reported_percent"]],
-        [1, "其中新增客户_万元", ["new_in_top5_wan[]", "new_in_top5_wan[]"]]
+        [1, "Revenue_Yuan", ["revenue_yuan"]],
+        [1, "Top5_Sales_10kYuan_and_Share", ["top5_wan", "reported_percent"]],
+        [1, "New_Customers_in_Top5_10kYuan", ["new_in_top5_wan[]", "new_in_top5_wan[]"]]
       ]
     },
     "inventory": {
       "rows": [
-        [1, "存货净额_期初及期末", ["opening_net_yuan", "closing_net_yuan"]],
-        [1, "存货跌价损益", ["signed_loss_yuan"]],
-        [1, "现金流存货调整", ["cash_adjustment_yuan"]]
+        [1, "Net_Inventory_Opening_Closing", ["opening_net_yuan", "closing_net_yuan"]],
+        [1, "Inventory_Write_Down", ["signed_loss_yuan"]],
+        [1, "Cash_Flow_Inventory_Adjustment", ["cash_adjustment_yuan"]]
       ]
     }
   }

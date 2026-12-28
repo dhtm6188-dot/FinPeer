@@ -26,11 +26,24 @@ class Checks(unittest.TestCase):
     def test_snapshot(self):
         self.assertEqual(render(self.case), (SAMPLES / "report.md").read_text(encoding="utf-8"))
 
+    def test_language(self):
+        en = render(self.case)
+        self.assertEqual(en, render(self.case, "en"))
+        self.assertIn("Needs explanation", en)
+        zh = render(self.case, "zh")
+        self.assertIn("待解释", zh)
+        self.assertEqual(zh.count(" · 算术一致"), 2)
+        for value in ("-25", "40.00%", "12.50%", "-75,000.00"):
+            self.assertIn(value, en)
+            self.assertIn(value, zh)
+        with self.assertRaises(ValueError):
+            render(self.case, "unknown")
+
     def test_discrepancy(self):
-        self.assertIn("-25 件", units(self.case["units"])[3])
+        self.assertIn("-25 units", units(self.case["units"])[3])
 
     def test_other_movements(self):
-        self.assertEqual(units(dict(self.case["units"], other_net=-25))[2], "算术一致")
+        self.assertEqual(units(dict(self.case["units"], other_net=-25))[2], "Matches")
 
     def test_concentration(self):
         report = clients(self.case["clients"])[3]
@@ -38,7 +51,7 @@ class Checks(unittest.TestCase):
         self.assertIn("12.50%", report)
 
     def test_reported_ratio(self):
-        self.assertEqual(clients(dict(self.case["clients"], reported_percent="41"))[2], "待复核")
+        self.assertEqual(clients(dict(self.case["clients"], reported_percent="41"))[2], "Review")
 
     def test_zero_denominator(self):
         with self.assertRaises(ValueError):
@@ -46,8 +59,8 @@ class Checks(unittest.TestCase):
 
     def test_inventory_sign(self):
         d = self.case["inventory"]
-        self.assertEqual(inventory(d)[2], "算术一致")
-        self.assertEqual(inventory(dict(d, signed_loss_yuan="5000"))[2], "待复核")
+        self.assertEqual(inventory(d)[2], "Matches")
+        self.assertEqual(inventory(dict(d, signed_loss_yuan="5000"))[2], "Review")
 
     def test_missing_reference(self):
         self.case["units"]["pages"] = []

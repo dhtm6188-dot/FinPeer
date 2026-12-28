@@ -1,4 +1,4 @@
-"""按本地模板从文本型 PDF 或分页文本中提取单行数值。"""
+"""Extract numeric rows from a text-based PDF or a text file using a local template."""
 import argparse
 import hashlib
 import json
@@ -23,9 +23,9 @@ def row(text, label, count):
         if parts and parts[0] == label:
             matches.append(parts[1:])
     if len(matches) != 1 or len(matches[0]) != count:
-        raise ValueError(f"{label} 未唯一匹配或列数不符，请检查原表")
+        raise ValueError(f"Expected one row labeled {label!r} with {count} numeric columns. Check the source table.")
     if not all(NUMBER.fullmatch(v) for v in matches[0]):
-        raise ValueError(f"{label} 含非标准数值，请人工复核")
+        raise ValueError(f"Check the numeric format in row {label!r}.")
     return [v.replace(",", "").removesuffix("%") for v in matches[0]]
 
 
@@ -36,7 +36,7 @@ def extract(template, pages):
         refs = []
         for n, label, fields in table["rows"]:
             if type(n) is not int or not 1 <= n <= len(pages):
-                raise ValueError(f"页码越界 {n}")
+                raise ValueError(f"Page {n} is out of range.")
             ref = f"{template['source']}:{n}"
             if ref not in refs:
                 refs.append(ref)
@@ -47,7 +47,7 @@ def extract(template, pages):
                 if name.endswith("[]"):
                     data.setdefault(name[:-2], []).append(value)
                 elif name in data:
-                    raise ValueError(f"重复字段 {name}")
+                    raise ValueError(f"Duplicate field {name!r}.")
                 else:
                     data[name] = int(value) if key == "units" else value
         case[key] = dict(data, pages=refs)

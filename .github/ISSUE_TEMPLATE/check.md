@@ -1,15 +1,17 @@
 ---
-name: 规则复核或问题反馈
-about: 用最小合成样例复现问题
-title: "[规则] "
+name: Report a problem with a check
+about: Reproduce an unexpected result with a small synthetic example
+title: "[Check] "
 ---
 
-### 涉及的规则与版本
+### Rule ID and FinPeer version
 
-### 最小复现
-请提供虚构输入、字段单位及命令。请勿提交真实公司信息、文件路径、原始报告或密钥。
+### Steps to reproduce
+Include fictional input, units, and the command you ran. Omit real company details, source documents, personal paths, and credentials.
 
-### 实际结果与预期结果
+### Expected result
 
-### 可能的其他解释
-例如合并范围、舍入、提取位置或非销售变动。
+### Actual result
+
+### Possible explanations
+Consider rounding, reporting scope, extraction errors, and stock movements outside sales.

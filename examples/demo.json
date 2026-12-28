@@ -1,11 +1,11 @@
 {
-  "company": "FinPeer 教学工厂",
+  "company": "FinPeer Demo Factory",
   "year": 2030,
   "synthetic": true,
   "source": "demo",
   "units": {
-    "product": "保温杯",
-    "unit": "件",
+    "product": "Insulated cups",
+    "unit": "units",
     "other_net": null,
     "opening": 1200,
     "made": 8000,
@@ -36,5 +36,5 @@
       "demo:1"
     ]
   },
-  "sha256": "d353856bd7c16536c0c331ca0e71485ad2d8f03bb627d901ddaa6166890472bb"
+  "sha256": "78ebd56f3db49d29b47c5f090321a8f9105654db7bd21af20f3de9784e02d41b"
 }

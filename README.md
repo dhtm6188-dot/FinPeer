@@ -1,29 +1,33 @@
 # FinPeer
 
-**给年报写可复现的测试。** 用 Python 复算披露数据，输出带页码、计算过程和核查建议的 Markdown 报告。
+English · [简体中文](README.zh-CN.md)
 
-Reproducible checks for annual reports. Runs locally with synthetic examples. No API keys required.
+FinPeer checks whether numbers in an annual report agree across tables. Each check shows the calculation, cites the source page, and suggests what to verify next.
 
-[示例报告](examples/report.md) · [原始示例表](examples/source.txt) · [贡献指南](CONTRIBUTING.md) · [MIT](LICENSE)
+[Read the sample report](examples/report.md) · [Inspect the source table](examples/source.txt) · [Contribute a check](CONTRIBUTING.md) · [MIT license](LICENSE)
 
-## 一分钟复现
+## Try it locally
 
-在项目根目录使用 Python 3.10+。内置示例只依赖标准库，所有数据和主体均为虚构。
+Run these commands from the project root with Python 3.10 or later. The demo uses only the standard library and runs offline. All companies and figures in the examples are fictional.
 
 ```bash
 python3 -m finpeer examples/demo.json
 python3 -m unittest discover -s tests -v
 ```
 
-| 规则 | 教学工厂的复算结果 | 接下来查什么 |
+The demo follows a factory that makes insulated cups. It starts the year with 1,200 cups, makes 8,000, and sells 7,500. That leaves 1,700 cups, but the factory reports 1,675. **What could explain the 25-cup difference?**
+
+| Check | Demo result | What to verify |
 | --- | --- | --- |
-| QTY-01 产销存 | 期初 1,200 件，加生产 8,000 件，减销售 7,500 件，得 1,700 件。表中列示 1,675 件 | 25 件差额是否有其他出库记录？ |
-| REV-01 客户集中度 | 前五大客户销售额占比 40.00%，与示例表一致 | 销售额和营业收入是否使用同一合并范围？ |
-| CF-01 存货调整 | 间接法现金流调节项为 −75,000 元，与示例表一致 | 是否有非现金转用或合并范围变化？ |
+| QTY-01 · Inventory quantities | 25 fewer units than expected | Did the factory give out samples or transfer stock internally? |
+| REV-01 · Customer concentration | The five largest customers account for 40.00% of revenue, matching the report. | Do the numerator and denominator cover the same entities? |
+| CF-01 · Inventory adjustment | The calculated operating cash flow adjustment matches the reported −75,000 yuan. | Did any noncash transfers or changes in consolidation affect inventory? |
 
-试着复制 [demo.json](examples/demo.json)，将 `other_net` 从 `null` 改成 `-25`，模拟已查证另有 25 件用于赠样。重新运行后，第一条会变为「算术一致」。真实核查中只在有凭据时填写其他净变动，不用差额反推事实。
+Try changing `other_net` from `null` to `-25` in a copy of [demo.json](examples/demo.json). This simulates a documented shipment of 25 free samples. Run FinPeer on that copy and the first result will change to **Matches**. For real reports, only enter movements you can independently document.
 
-## 从表格开始
+Reports default to English. Use `python3 -m finpeer examples/demo.json --lang zh` for Chinese. FinPeer preserves names and units from the input.
+
+## Reproduce the report from the source table
 
 ```bash
 mkdir -p local
@@ -32,11 +36,20 @@ python3 -m finpeer local/case.json > local/report.md
 diff -u examples/report.md local/report.md
 ```
 
-[提取模板](examples/template.json) 中每行由页码、行首标签、列名列表组成。页码从 1 开始，标签和数值之间用空白分隔。用 `_` 跳过一个数字列，用 `[]` 后缀把多个值追加到同一列表。金额字段后缀 `_yuan` 表示元，`_wan` 表示万元。数量为整数，金额以十进制字符串保存。
+An empty diff means the generated report matches the example. The [template](examples/template.json) specifies a one-based page number, a single-token row label, and the column names for each row. Use `_` to skip a numeric column and append `[]` to collect multiple values into a list.
 
-### 可选的文本型 PDF 支持
+| Field | Convention |
+| --- | --- |
+| `*_yuan` | Amount in yuan, stored as a decimal string |
+| `*_wan` | Amount in units of 10,000 yuan, stored as a decimal string |
+| `reported_percent` | Percentage points, e.g. `"40.00"` for 40% |
+| `other_net` | Other receipts minus other issues, in whole units. Use `null` if unknown. |
 
-为自己的文件复制并修改模板。对于实际报告，删除 `synthetic`，设置 `"source": "current"` 并在模板顶层添加 `"sources": {"current": {"url": "https://example.org/report.pdf"}}`，替换成实际公开来源。提取前核对每个字段的单位、期间和列序。每次读取一个文档，可只保留需要的规则。
+## Work with a text-based PDF
+
+1. Copy the example template to `local/template.json` and place your PDF in `local/report.pdf`.
+2. Remove `synthetic`, set `"source": "current"`, and add a top-level `"sources": {"current": {"url": "https://example.org/report.pdf"}}` with the actual public URL.
+3. Update the company, reporting year, page numbers, labels, and column order. Keep only the checks you need. Verify the currency and scale of every amount.
 
 ```bash
 python3 -m venv .venv
@@ -45,10 +58,10 @@ python3 -m venv .venv
 python3 -m finpeer local/data.json
 ```
 
-提取器适用于具有唯一行首标签、数字列可用空白分隔的单行表格。重复行、缺少标签或列数不符会中止。暂不支持扫描件、跨行表头自动识别及任意版式。复杂表格可人工核对后按 JSON 格式录入。请检查输出引用再分享报告。
+The extractor reads one document at a time. Each selected row must occupy one line with a unique label followed by whitespace-separated numbers. Missing or duplicate labels and unexpected column counts stop extraction. For scans and complex layouts, verify the cells manually and enter them in JSON.
 
-## 如何解读
+## Interpreting the results
 
-算术一致只说明在给定假设下数值相符。未解释的差额可能来自口径、非销售变动、舍入或提取错误。FinPeer 不验证交易真实性，也不提供审计意见或投资建议。
+A match confirms arithmetic under the stated assumptions. A difference can arise from reporting scope, rounding, omitted movements, or extraction errors. Check each source page before sharing a report. FinPeer cannot establish transaction authenticity or provide an audit opinion.
 
-欢迎提交带合成样例的规则、边界条件和误报修复。详见[贡献指南](CONTRIBUTING.md)。
+Contributions are welcome. Please use synthetic examples in all public discussions and submissions.

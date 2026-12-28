@@ -1,29 +1,29 @@
-# FinPeer 教学工厂 · 2030 年报复核
+# FinPeer Demo Factory · 2030 annual report checks
 
-仅检查披露数据之间的关系。算术一致不能验证交易真实，待解释也不代表造假。
+These checks compare reported figures. A match cannot verify a transaction, and a discrepancy alone cannot establish wrongdoing.
 
-> 教学用合成数据，所有数值及主体均为虚构。
+> Synthetic example. All entities and figures are fictional.
 
-## QTY-01 · 产销存数量 · 待解释
+## QTY-01 · Inventory quantities · Needs explanation
 
-保温杯（件）期初 1,200 + 生产 8,000 − 销售 7,500 = 1,700。期末披露 1,675。其他净变动未知，按简式比较，披露减推算为 **-25 件**。
+Insulated cups (units). Opening stock 1,200 + production 8,000 − sales 7,500 = 1,700. Other stock movements are unknown and excluded from this estimate. Reported closing stock is 1,675. Reported minus expected is **-25 units**.
 
-先核对产品范围与计量单位，再查研发领用、赠样、内部转用、退货及报废。差额不能推定为实物短缺。
+Verify the product scope and units. Check for samples, internal transfers, returns, research use, and write-offs before inferring a physical shortage.
 
-合成示例 · 第 1 页
+Synthetic example · page 1
 
-## REV-01 · 前五大客户销售占比 · 算术一致
+## REV-01 · Customer concentration · Matches
 
-800.00 万元 × 10,000 ÷ 20,000,000.00 元 = **40.00%**，披露 40.00%。其中 2 家新增客户合计 250.00 万元，占全年营收 **12.50%**。
+Sales to the five largest customers totaled 8,000,000.00 yuan. Dividing by annual revenue of 20,000,000.00 yuan gives **40.00%**. The report shows 40.00%. New customers among the top five (2) accounted for 2,500,000.00 yuan, or **12.50%** of annual revenue.
 
-核对合并范围、关联方合并列示口径和分母。占比按两位小数比较，销售额本身也可能经过舍入。
+Check which entities are consolidated and how related customers are grouped. The calculation rounds to two decimal places. Published amounts may also be rounded.
 
-合成示例 · 第 1 页
+Synthetic example · page 1
 
-## CF-01 · 经营现金流中的存货调整 · 算术一致
+## CF-01 · Inventory adjustment to operating cash flow · Matches
 
-期初存货净额 320,000.00 − 期末净额 390,000.00 + 带符号的存货跌价损益（-5,000.00）= **-75,000.00 元**，现金流补充资料列示 -75,000.00 元。
+Opening net inventory 320,000.00 − closing net inventory 390,000.00 + signed inventory gain or loss (-5,000.00) = **-75,000.00 yuan**. The cash flow reconciliation shows -75,000.00 yuan.
 
-这是间接法调节项。跨公司使用前需检查合并范围变化、汇率折算、非现金转用等影响。
+This check uses the indirect method. Changes in consolidation, currency translation, or noncash transfers may affect the adjustment.
 
-合成示例 · 第 1 页
+Synthetic example · page 1

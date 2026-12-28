@@ -1,8 +1,18 @@
-# 参与 FinPeer
+# Contributing to FinPeer
 
-- **补充反例**。用最小的虚构表格说明哪种情形会误报，附输入、运行命令和预期结果。
-- **添加规则**。在 finpeer/core.py 中注册独立函数，说明计算公式、适用边界、单位、容差和可能的替代解释。为一致与不一致的情形分别编写测试。
-- **改进提取**。优先处理解析歧义。若无法确定列位置，给出清晰错误，避免静默猜测。
-- **保护隐私**。公开提交请使用完全虚构的数据，检查文件名、链接、数字、路径和元数据。不要提交真实报告、个人信息、访问凭据或未证实的指控。
+Start with a small, reproducible example. Use fictional data throughout, including in screenshots, document metadata, URLs, and filenames. Keep personal details, original filings, and credentials out of public issues and commits.
 
-提交前运行 `python3 -m unittest discover -s tests -v`。如有报告格式变更，请同步更新示例，逐行复核差异并在 PR 中解释原因。
+## Ways to help
+
+- **Show a false positive.** Include a minimal table, units, the command you ran, and the result you expected.
+- **Add a check.** Register a function in `finpeer/core.py`. Explain the formula, units, assumptions, tolerance, and plausible alternative explanations. Test both a match and a discrepancy.
+- **Improve extraction.** Add a fixture for the layout and a test for ambiguous rows. If column positions are uncertain, stop with an actionable error.
+- **Improve the wording.** Keep English as the default and update the Chinese version when the meaning changes.
+
+## Before opening a pull request
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+If you change the report format, regenerate the sample with `python3 -m finpeer examples/demo.json > examples/report.md`. Review the diff and explain any change in results.
