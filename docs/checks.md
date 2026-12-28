@@ -24,7 +24,9 @@ Use consecutive fiscal years in ascending order ending in the case year. For eac
 
 `cash` refers to the balance sheet line for monetary funds (货币资金). `cash_equivalents` holds the **combined** cash and cash equivalents balance from the cash flow note. `debt` and `opening_debt` are dictionaries of nonoverlapping balance categories. The program sums the values in each. Check the categories before comparing periods.
 
-### Joint review screen
+### Legacy v0.2 joint review screen
+
+For the separate v0.3 score, see [screening and evaluation](screen.md).
 
 The default thresholds are illustrative. They were selected with knowledge of the historical case. They have no calibrated error rate. Override individual limits with a top-level object like this one.
 

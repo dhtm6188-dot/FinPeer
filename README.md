@@ -2,9 +2,27 @@
 
 English · [简体中文](README.zh-CN.md)
 
-FinPeer runs 13 reproducible checks on annual reports. Compare cash with borrowing, track how much profit turns into operating cash flow, and investigate discrepancies across filings. Reports link each result to the source pages.
+FinPeer checks annual reports for financial inconsistencies. Version 0.3 adds a transparent **nine-point review score** to the original 13 checks. Compare this year with last year, inspect the points behind each alert, and measure false positives on labeled data.
 
-[Read the sample report](examples/report.md) · [Inspect the source table](examples/source.txt) · [Contribute a check](CONTRIBUTING.md) · [MIT license](LICENSE)
+[Scoring guide](docs/screen.md) · [Example report](examples/screen.md) · [Historical benchmark](docs/benchmark.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+
+## Start here
+
+From the project root, use Python 3.10 or later. These commands run offline with the standard library.
+
+```bash
+python3 -m finpeer examples/screen.json
+python3 -m finpeer.replay docs/benchmark.csv
+```
+
+### What changed on a fresh set of 37 issuers?
+
+| Rule | Cases flagged | False alarms | Accuracy | Balanced accuracy |
+|---|---:|---:|---:|---:|
+| v0.2 joint screen | 0/7 | 0/30 | 81.1% | 50.0% |
+| v0.3 · 5+ points | 4/7 | 3/30 | 83.8% | 73.6% |
+
+The three-point pilot exceeded its false-positive budget. We raised the cutoff to five before evaluating the fresh set. **The observed 10% false-positive rate is uncertain.** See [all stages, exclusions and limitations](docs/benchmark.md). The grouped benchmark reproduces these metrics while keeping control identities private.
 
 ## Historical case · Kangmei Pharmaceutical
 

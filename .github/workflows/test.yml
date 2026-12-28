@@ -13,3 +13,6 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -v
+      - run: python -m finpeer examples/screen.json | diff -u examples/screen.md -
+      - run: python -m finpeer.benchmark examples/benchmark.json --calibrate
+      - run: python -m finpeer.replay docs/benchmark.csv

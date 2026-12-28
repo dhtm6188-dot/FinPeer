@@ -2,6 +2,7 @@
 from decimal import Decimal, ROUND_HALF_UP
 
 from .review import render_review, references
+from .screen import render_screen
 
 
 def money(s):
@@ -103,6 +104,9 @@ def render(case, lang="en"):
     used = "annual" in case or bool(case.get("facts") or case.get("groups"))
     if used:
         out.extend(render_review(case, lang))
+    if "screen" in case:
+        out.extend(render_screen(case, lang))
+        used = True
     for key, fn in RULES.items():
         if key not in case:
             continue

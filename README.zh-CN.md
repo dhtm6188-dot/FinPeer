@@ -8,9 +8,20 @@ Reproducible checks for annual reports. Runs locally with synthetic examples. No
 
 [示例报告](examples/report.md) · [原始示例表](examples/source.txt) · [贡献指南](CONTRIBUTING.md) · [MIT](LICENSE)
 
+## v0.3.0 复核优先级和回测
+
+新增 7 个信号，总分 9 分。5 分起提示优先复核，3–4 分仅列入观察。分数不代表造假概率。命令默认使用英语，报告可切换至中文。
+
+```bash
+python3 -m finpeer examples/screen.json --lang zh
+python3 -m finpeer.replay docs/benchmark.csv
+```
+
+在第二批独立公司的历史回测中，旧版命中 0/7，误报 0/30。新版命中 4/7，误报 3/30。样本误报率为 10%，无法保证新数据也能维持这个水平。[评分方法](docs/screen.md) · [完整实验及局限](docs/benchmark.md)
+
 ## 历史案例 · 康美药业
 
-新版共支持 13 项检查。康美药业 2017 年原始年报中，货币资金和所列有息债务分别占总资产的 49.70% 和 39.55%。[历史案例](examples/kangmei/README.md)将当时可见的数字与事后监管结论分开。[复算报告](examples/kangmei/report.md)展示了资金筛查结果和统一单位后只剩 3 粒差额的库存例子。
+以下示例演示原有的 13 项检查。康美药业 2017 年原始年报中，货币资金和所列有息债务分别占总资产的 49.70% 和 39.55%。[历史案例](examples/kangmei/README.md)将当时可见的数字与事后监管结论分开。[复算报告](examples/kangmei/report.md)展示了资金筛查结果和统一单位后只剩 3 粒差额的库存例子。
 
 ```bash
 python3 -m finpeer examples/kangmei/case.json --lang zh

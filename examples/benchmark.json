@@ -1,0 +1,90 @@
+[
+  {
+    "issuer": "synthetic-1",
+    "positive": true,
+    "split": "validation",
+    "inputs": {
+      "assets": "10000000",
+      "cash": "2400000",
+      "debt": "2700000",
+      "opening_deposits": "1800000",
+      "deposits": "2200000",
+      "interest_income": "20000",
+      "net_income": "900000",
+      "operating_flow": "1000000",
+      "prior_net_income": "720000",
+      "prior_operating_flow": "280000",
+      "inventory": "1800000",
+      "receivables": "1300000",
+      "prior_receivables": "1200000",
+      "revenue": "20000000",
+      "prior_revenue": "18500000"
+    }
+  },
+  {
+    "issuer": "synthetic-2",
+    "positive": false,
+    "split": "validation",
+    "inputs": {
+      "assets": "10000000",
+      "cash": "2400000",
+      "debt": "0",
+      "opening_deposits": "1800000",
+      "deposits": "2200000",
+      "interest_income": "20000",
+      "net_income": "900000",
+      "operating_flow": "1000000",
+      "prior_net_income": "720000",
+      "prior_operating_flow": "280000",
+      "inventory": "1800000",
+      "receivables": "1300000",
+      "prior_receivables": "1200000",
+      "revenue": "20000000",
+      "prior_revenue": "18500000"
+    }
+  },
+  {
+    "issuer": "synthetic-3",
+    "positive": true,
+    "split": "test",
+    "inputs": {
+      "assets": "10000000",
+      "cash": "2400000",
+      "debt": "2700000",
+      "opening_deposits": "1800000",
+      "deposits": "2200000",
+      "interest_income": "20000",
+      "net_income": "900000",
+      "operating_flow": "200000",
+      "prior_net_income": "720000",
+      "prior_operating_flow": "280000",
+      "inventory": "1800000",
+      "receivables": "1300000",
+      "prior_receivables": "1200000",
+      "revenue": "20000000",
+      "prior_revenue": "18500000"
+    }
+  },
+  {
+    "issuer": "synthetic-4",
+    "positive": false,
+    "split": "test",
+    "inputs": {
+      "assets": "10000000",
+      "cash": "2400000",
+      "debt": "1000000",
+      "opening_deposits": "1800000",
+      "deposits": "2200000",
+      "interest_income": "20000",
+      "net_income": "900000",
+      "operating_flow": "1000000",
+      "prior_net_income": "720000",
+      "prior_operating_flow": "280000",
+      "inventory": "1800000",
+      "receivables": "1300000",
+      "prior_receivables": "1200000",
+      "revenue": "20000000",
+      "prior_revenue": "18500000"
+    }
+  }
+]
