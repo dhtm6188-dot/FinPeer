@@ -1,0 +1,116 @@
+{
+  "company": "Kangmei Pharmaceutical",
+  "year": 2017,
+  "as_of": "2018-04-26",
+  "retrospective": true,
+  "sources": {
+    "previous": {"published": "2017-04-20", "url": "https://static.cninfo.com.cn/finalpage/2017-04-20/1203334576.PDF"},
+    "interim": {"published": "2017-08-29", "url": "https://static.cninfo.com.cn/finalpage/2017-08-29/1203890809.PDF"},
+    "current": {"published": "2018-04-26", "url": "https://static.cninfo.com.cn/finalpage/2018-04-26/1204793690.PDF"}
+  },
+  "annual": [
+    {
+      "year": 2016,
+      "assets": "54823896576.81",
+      "cash": "27325140365.21",
+      "opening_deposits": "15769374142.05",
+      "deposits": "27227759810.38",
+      "cash_equivalents": "27245087061.25",
+      "restricted_cash": "80053303.96",
+      "opening_debt": {
+        "short_term_loans": "4620000000.00",
+        "commercial_paper": "5500000000.00",
+        "current_maturities": "4500000.00",
+        "long_term_loans": "268312.17",
+        "bonds": "4885439073.79"
+      },
+      "debt": {
+        "short_term_loans": "8252339832.62",
+        "commercial_paper": "7500000000.00",
+        "current_maturities": "0",
+        "long_term_loans": "0",
+        "bonds": "4888604959.65"
+      },
+      "interest_income": "181268747.96",
+      "interest_expense": "866580066.14",
+      "net_income": "3336759125.48",
+      "operating_flow": "1603189351.32",
+      "financing_flow": "11833575947.97",
+      "cash_change": "11450457334.48",
+      "pages": ["previous:85","previous:86","previous:91","previous:149","previous:159","previous:164","previous:165"]
+    },
+    {
+      "year": 2017,
+      "assets": "68722020630.61",
+      "cash": "34151434208.68",
+      "opening_deposits": "27227759810.38",
+      "deposits": "34044656931.83",
+      "cash_equivalents": "34062748944.01",
+      "restricted_cash": "88685264.67",
+      "opening_debt": {
+        "short_term_loans": "8252339832.62",
+        "commercial_paper": "7500000000.00",
+        "current_maturities": "0",
+        "long_term_loans": "0",
+        "bonds": "4888604959.65"
+      },
+      "debt": {
+        "short_term_loans": "11370246000.00",
+        "commercial_paper": "5000000000.00",
+        "current_maturities": "2500000000.00",
+        "long_term_loans": "0",
+        "bonds": "8306694177.52"
+      },
+      "interest_income": "269468711.33",
+      "interest_expense": "1215607122.63",
+      "net_income": "4094646237.18",
+      "operating_flow": "1842794237.84",
+      "financing_flow": "6505771976.02",
+      "cash_change": "6817661882.76",
+      "pages": ["current:99","current:100","current:107","current:180","current:181","current:196","current:203","current:204","current:205","current:206"]
+    }
+  ],
+  "facts": [{
+    "label": "17 Kangmei CP001 · receipt date",
+    "values": ["2017-02-17", "2017-02-07"],
+    "pages": ["interim:116","current:180"]
+  }],
+  "groups": [{
+    "label": "Manufactured drug units (粒)",
+    "base_unit": "pieces",
+    "opening": {
+      "10k units": {"value":"8593.91","scale":"10000","unit":"pieces"},
+      "single units A": {"value":"45610","scale":"1","unit":"pieces"},
+      "single units B": {"value":"496787","scale":"1","unit":"pieces"}
+    },
+    "made": {"10k units": {"value":"21885.78","scale":"10000","unit":"pieces"}},
+    "sold": {"10k units": {"value":"26424.09","scale":"10000","unit":"pieces"}},
+    "closing": {"10k units": {"value":"4109.84","scale":"10000","unit":"pieces"}},
+    "tolerance": "50",
+    "pages": ["previous:27","current:30"]
+  }],
+  "units": {
+    "pages": ["previous:27","current:29"],
+    "product": "Herbal preparations",
+    "unit": "bags or packs",
+    "opening": 14752052,
+    "made": 173453334,
+    "sold": 170653004,
+    "ending": 17552382,
+    "other_net": null
+  },
+  "clients": {
+    "pages": ["current:6","current:31"],
+    "revenue_yuan": "26476970977.57",
+    "top5_wan": "218007.36",
+    "reported_percent": "8.22",
+    "new_in_top5_wan": null
+  },
+  "inventory": {
+    "pages": ["current:99","current:196","current:204","current:164","current:208"],
+    "opening_net_yuan": "12619374963.24",
+    "closing_net_yuan": "15700188439.34",
+    "signed_loss_yuan": "-28169829.53",
+    "cash_adjustment_yuan": "-3667428394.39"
+  }
+}

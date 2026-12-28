@@ -1,6 +1,8 @@
 """Run deterministic checks on a local JSON case. No network or PDF dependency."""
 from decimal import Decimal, ROUND_HALF_UP
 
+from .review import render_review, references
+
 
 def money(s):
     if not isinstance(s, str) or not Decimal(s).is_finite():
@@ -37,7 +39,8 @@ def units(d, lang="en"):
 def clients(d, lang="en"):
     revenue = money(d["revenue_yuan"])
     top = money(d["top5_wan"])
-    amounts = list(map(money, d["new_in_top5_wan"]))
+    details = d.get("new_in_top5_wan")
+    amounts = list(map(money, details if details is not None else []))
     if revenue <= 0 or len(amounts) > 5 or any(x < 0 for x in amounts) or sum(amounts) > top:
         raise ValueError("Check revenue, customer count, and the scale of the sales amounts.")
     def percent(wan):
@@ -48,14 +51,17 @@ def clients(d, lang="en"):
         return ("REV-01", "Customer concentration", "Matches" if actual == reported else "Review",
                 f"Sales to the five largest customers totaled {top * 10000:,.2f} yuan. "
                 f"Dividing by annual revenue of {revenue:,.2f} yuan gives **{actual}%**. "
-                f"The report shows {reported}%. New customers among the top five "
+                f"The report shows {reported}%. " +
+                ("New customer detail is unavailable." if details is None else
+                 f"New customers among the top five "
                 f"({len(amounts)}) accounted for {sum(amounts) * 10000:,.2f} yuan, "
-                f"or **{percent(sum(amounts))}%** of annual revenue.",
+                f"or **{percent(sum(amounts))}%** of annual revenue."),
                 "Check which entities are consolidated and how related customers are grouped. "
                 "The calculation rounds to two decimal places. Published amounts may also be rounded.")
     return ("REV-01", "前五大客户销售占比", "算术一致" if actual == reported else "待复核",
             f"{top:,} 万元 × 10,000 ÷ {revenue:,} 元 = **{actual}%**，披露 {reported}%。"
-            f"其中 {len(amounts)} 家新增客户合计 {sum(amounts):,} 万元，占全年营收 **{percent(sum(amounts))}%**。",
+            + ("未提供新增客户明细。" if details is None else
+               f"其中 {len(amounts)} 家新增客户合计 {sum(amounts):,} 万元，占全年营收 **{percent(sum(amounts))}%**。"),
             "核对合并范围、关联方合并列示口径和分母。占比按两位小数比较，销售额本身也可能经过舍入。")
 
 
@@ -94,13 +100,17 @@ def render(case, lang="en"):
             out.extend(["", "> 教学用合成数据，所有数值及主体均为虚构。"])
     else:
         raise ValueError("Choose en or zh.")
-    used = False
+    used = "annual" in case or bool(case.get("facts") or case.get("groups"))
+    if used:
+        out.extend(render_review(case, lang))
     for key, fn in RULES.items():
         if key not in case:
             continue
         used = True
         d = case[key]
         code, name, status, calc, context = fn(d, lang)
+        if "as_of" in case and not case.get("synthetic"):
+            references(case, d["pages"])
         refs = []
         for loc in d["pages"]:
             source, page = loc.split(":")

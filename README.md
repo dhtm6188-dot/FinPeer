@@ -2,13 +2,25 @@
 
 English · [简体中文](README.zh-CN.md)
 
-FinPeer checks whether numbers in an annual report agree across tables. Each check shows the calculation, cites the source page, and suggests what to verify next.
+FinPeer runs 13 reproducible checks on annual reports. Compare cash with borrowing, track how much profit turns into operating cash flow, and investigate discrepancies across filings. Reports link each result to the source pages.
 
 [Read the sample report](examples/report.md) · [Inspect the source table](examples/source.txt) · [Contribute a check](CONTRIBUTING.md) · [MIT license](LICENSE)
 
-## Try it locally
+## Historical case · Kangmei Pharmaceutical
 
-Run these commands from the project root with Python 3.10 or later. The demo uses only the standard library and runs offline. All companies and figures in the examples are fictional.
+In the original 2017 filing, cash accounted for **49.70% of assets** while selected interest-bearing debt accounted for **39.55%**. Why did the company keep borrowing? Explore what a reader could question from the public figures, including an apparent inventory discrepancy that shrinks to three pieces after aligning units.
+
+[Case study and later findings](examples/kangmei/README.md) · [Generated report](examples/kangmei/report.md) · [Rule reference](docs/checks.md)
+
+```bash
+python3 -m finpeer examples/kangmei/case.json
+```
+
+The offline case uses manually mapped public disclosures through 26 April 2018. The outcome was known when the thresholds were chosen. The results illustrate what to investigate and cannot establish predictive accuracy.
+
+## Try the synthetic example
+
+Run these commands from the project root with Python 3.10 or later. The demo uses only the standard library and runs offline. All figures in this introductory demo are fictional.
 
 ```bash
 python3 -m finpeer examples/demo.json
@@ -45,6 +57,8 @@ An empty diff means the generated report matches the example. The [template](exa
 | `reported_percent` | Percentage points, e.g. `"40.00"` for 40% |
 | `other_net` | Other receipts minus other issues, in whole units. Use `null` if unknown. |
 
+The extractor below handles the three original flat-table checks. Multi-year and cross-document checks use [structured inputs](docs/checks.md) prepared from verified disclosures.
+
 ## Work with a text-based PDF
 
 1. Copy the example template to `local/template.json` and place your PDF in `local/report.pdf`.
@@ -64,4 +78,4 @@ The extractor reads one document at a time. Each selected row must occupy one li
 
 A match confirms arithmetic under the stated assumptions. A difference can arise from reporting scope, rounding, omitted movements, or extraction errors. Check each source page before sharing a report. FinPeer cannot establish transaction authenticity or provide an audit opinion.
 
-Contributions are welcome. Please use synthetic examples in all public discussions and submissions.
+Contributions are welcome. Use synthetic examples for issue reports and follow the [case study guidelines](CONTRIBUTING.md) for historical research.

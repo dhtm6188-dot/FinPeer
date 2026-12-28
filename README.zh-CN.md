@@ -8,9 +8,19 @@ Reproducible checks for annual reports. Runs locally with synthetic examples. No
 
 [示例报告](examples/report.md) · [原始示例表](examples/source.txt) · [贡献指南](CONTRIBUTING.md) · [MIT](LICENSE)
 
-## 一分钟复现
+## 历史案例 · 康美药业
 
-在项目根目录使用 Python 3.10+。内置示例只依赖标准库，所有数据和主体均为虚构。
+新版共支持 13 项检查。康美药业 2017 年原始年报中，货币资金和所列有息债务分别占总资产的 49.70% 和 39.55%。[历史案例](examples/kangmei/README.md)将当时可见的数字与事后监管结论分开。[复算报告](examples/kangmei/report.md)展示了资金筛查结果和统一单位后只剩 3 粒差额的库存例子。
+
+```bash
+python3 -m finpeer examples/kangmei/case.json --lang zh
+```
+
+新增规则使用人工核对过的结构化输入，详见[规则说明](docs/checks.md)。历史示例的信息截止日为 2018 年 4 月 26 日。筛查阈值是在已知结果后选定的，未经独立验证，无法据此评价预测能力。
+
+## 虚构示例
+
+在项目根目录使用 Python 3.10+。以下入门示例只依赖标准库，工厂和数字均为虚构。
 
 ```bash
 python3 -m finpeer examples/demo.json --lang zh
